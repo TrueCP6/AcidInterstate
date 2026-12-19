@@ -5,7 +5,7 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 ## Now
 
 - Milestone: M0
-- Next step: M0 — .gitignore (generated vs authored), then .gitattributes + LFS, then GitHub
+- Next step: M0 — first commits (.gitattributes alone first), private GitHub repo, push, fresh-clone check. Song is ignored in Content/Audio (placeholder kept); re-import at same path after clone.
 - Open problems: Cesium has no UE 5.9 build yet (checked 2026-12-18). See M7.
 - Deadline: none, but aim for most of it by 2027-01-11 (starts work). Hours/week: not yet asked. Cuts: not yet agreed.
 - Last session: 2026-12-19. Kept Blueprint-template project (add C++ when M1 needs a module). Kept long path; fallback is building Cesium outside the project. VS Community 2026 (18.13) installed.

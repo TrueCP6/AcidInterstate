@@ -12,6 +12,4 @@ Saved
 *.suo
 *.xcodeproj
 *.xcworkspace
-# Copyrighted music: keep the folder (placeholder), ignore everything else
-Content/Audio/*
-!Content/Audio/UE_Placeholder.uasset
+Content/Audio/TOPAZ_-_Up_to_You.uasset
