@@ -5,7 +5,7 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 ## Now
 
 - Milestone: M1 (Deformation as text)
-- Next step: M1 step 2 — adjustable dense plane via Geometry Script (GeneratedDynamicMeshActor + Append Rectangle XY, exposed steps). Song ignored in Content/Audio; re-import at same path after clone.
+- Next step: M1 step 4 — coordinate spaces: local origin, world vs actor position, LWC. Done: BP_DensePlane, Custom-node sine WPO. Song ignored in Content/Audio; re-import at same path after clone.
 - Open problems: Cesium has no UE 5.9 build yet (checked 2026-12-18). See M7.
 - Deadline: none; own pace. Most done by 2027-01-11 would be nice. Cuts if needed: syllabus order (M11, M10, AI pass).
 - Last session: 2026-12-19. Kept Blueprint-template project (add C++ when M1 needs a module). Kept long path; fallback is building Cesium outside the project. VS Community 2026 (18.13) installed.
@@ -19,13 +19,13 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 | Editor basics (levels, Details, Content Browser) | 1 | Finished UE5 Starter Course 2026; not tested yet |
 | Git LFS | 2 | Wrote .gitattributes with !-exception, verified with check-attr and fresh clone. Gap: anchored / patterns in .gitignore, backslashes |
 | Materials (graph, instances, unlit) | 2 | Self-reported: parameters, instances, roughness maps in starter course; untested here |
-| HLSL, Custom node, `.ush` files | 0 | No shader code in any language |
+| HLSL, Custom node, `.ush` files | 2 | Wrote Custom node (pos,time -> float3 offset) for sine WPO. Gap: .ush, functions, LWC / world pos inputs |
 | World Position Offset, coordinate spaces, units | 2 | Built sin(X/500) WPO graph; knows WPO = f(p)-p and vertex sampling. Gap: Sine node Period, coordinate spaces |
 | Material Parameter Collections | 0 | |
 | Post-process materials, scene depth | 0 | |
 | Sequencer: tracks, keys, audio, camera | 0 | |
 | Sequencer: easing, blending, custom tracks | 0 | |
-| Blueprints | 2 | Self-reported: rotating pole with exposed speed, capsule overlap -> ragdoll (tutorial) |
+| Blueprints | 2 | Tutorial pole+ragdoll; built BP_DensePlane (reparent, override event, instance-editable vars) with a worked example. Gap: recalled vars only with help |
 | Unreal Python | 0 | |
 | Splines | 0 | |
 | glTF, 3D Tiles, KTX2 | 0 | |
