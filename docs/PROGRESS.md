@@ -4,8 +4,8 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 
 ## Now
 
-- Milestone: M0
-- Next step: M0 passed + explained 2026-12-19; mark feature 1 done once PROGRESS.md commit is pushed. Then M1 (read its syllabus section). Song ignored in Content/Audio; re-import at same path after clone.
+- Milestone: M1 (Deformation as text)
+- Next step: M1 step 2 — adjustable dense plane via Geometry Script (GeneratedDynamicMeshActor + Append Rectangle XY, exposed steps). Song ignored in Content/Audio; re-import at same path after clone.
 - Open problems: Cesium has no UE 5.9 build yet (checked 2026-12-18). See M7.
 - Deadline: none; own pace. Most done by 2027-01-11 would be nice. Cuts if needed: syllabus order (M11, M10, AI pass).
 - Last session: 2026-12-19. Kept Blueprint-template project (add C++ when M1 needs a module). Kept long path; fallback is building Cesium outside the project. VS Community 2026 (18.13) installed.
@@ -20,7 +20,7 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 | Git LFS | 2 | Wrote .gitattributes with !-exception, verified with check-attr and fresh clone. Gap: anchored / patterns in .gitignore, backslashes |
 | Materials (graph, instances, unlit) | 2 | Self-reported: parameters, instances, roughness maps in starter course; untested here |
 | HLSL, Custom node, `.ush` files | 0 | No shader code in any language |
-| World Position Offset, coordinate spaces, units | 1 | Self-reported: brief WPO experiment |
+| World Position Offset, coordinate spaces, units | 2 | Built sin(X/500) WPO graph; knows WPO = f(p)-p and vertex sampling. Gap: Sine node Period, coordinate spaces |
 | Material Parameter Collections | 0 | |
 | Post-process materials, scene depth | 0 | |
 | Sequencer: tracks, keys, audio, camera | 0 | |
@@ -42,8 +42,8 @@ todo · wip · works (passes its check) · done (committed, and I can explain it
 
 | # | Feature | Milestone | Status |
 |---|---|---|---|
-| 1 | Git + LFS on GitHub | M0 | works |
-| 2 | Deformation f(x,y,z,t) written as text | M1 | todo |
+| 1 | Git + LFS on GitHub | M0 | done |
+| 2 | Deformation f(x,y,z,t) written as text | M1 | wip |
 | 3 | Surface height g(x,y,t) that carries buildings with it | M1 | todo |
 | 4 | Live viewport update while scrubbing | M2 | todo |
 | 5 | Music on the timeline | M2 | todo |
