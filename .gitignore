@@ -1,0 +1,17 @@
+Binaries
+DerivedDataCache
+Intermediate
+Saved
+.vscode
+.vs
+*.VC.db
+*.opensdf
+*.opendb
+*.sdf
+*.sln
+*.suo
+*.xcodeproj
+*.xcworkspace
+# Copyrighted music: keep the folder (placeholder), ignore everything else
+Content/Audio/*
+!Content/Audio/UE_Placeholder.uasset
