@@ -5,8 +5,8 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 ## Now
 
 - Milestone: M1 (Deformation as text)
-- Next step: M1 step 4 — coordinate spaces: local origin, world vs actor position, LWC. Done: BP_DensePlane, Custom-node sine WPO. Song ignored in Content/Audio; re-import at same path after clone.
-- Open problems: Cesium has no UE 5.9 build yet (checked 2026-12-18). See M7.
+- Next step: M1 step 5 — add C++ module (Tools > New C++ Class), then StartupModule: AddShaderSourceDirectoryMapping("/Project", ProjectDir/Shaders), pick loading phase, RenderCore dep. Shaders/Test.ush exists. Toolchain OK: VS 2026 NativeGame + SDK 10.0.26100. Song ignored in Content/Audio; re-import at same path after clone.
+- Open problems: Cesium has no UE 5.9 build yet (checked 2026-12-18). See M7. Plan: CesiumGeoreference origin at city centre (not tiles as plain actors). Origin param dropped for now (revisit for f pivots or M10). Idea for M10: one tileset per block from the M6 converter, each Cesium3DTileset actor moved (unverified).
 - Deadline: none; own pace. Most done by 2027-01-11 would be nice. Cuts if needed: syllabus order (M11, M10, AI pass).
 - Last session: 2026-12-19. Kept Blueprint-template project (add C++ when M1 needs a module). Kept long path; fallback is building Cesium outside the project. VS Community 2026 (18.13) installed.
 
