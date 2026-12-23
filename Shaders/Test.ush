@@ -1,0 +1,8 @@
+#pragma once
+
+float3 SinXtoZ(float3 pos, float amp, float wavelength)
+{
+    float x = pos.x;
+    float z = amp * sin(2 * PI * x / wavelength);
+    return float3(0,0,z);
+}

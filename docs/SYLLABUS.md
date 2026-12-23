@@ -34,8 +34,8 @@ Each milestone ends with something that runs. The videos are backup for when an 
 - WPO is an offset, not a position: output f(p) - p.
 - World position must be the version that excludes material offsets, or it feeds back.
 - Absolute world position is a large-world (double) type. Subtract the local origin before the Custom node.
-- The /Project shader path isn't mapped by default. Reliable route: AddShaderSourceDirectoryMapping in the module's StartupModule. A forum post describes a no-C++ route tested in 5.6; unverified in 5.9.
-- Saving a .ush doesn't recompile by itself. Look at the recompileshaders console command.
+- In 5.9 the engine maps <Project>/Shaders to /Project itself (LaunchEngineLoop.cpp:2570) if the folder exists at startup; mapping it again in StartupModule asserts. Material includes are pasted twice: every .ush needs #pragma once.
+- Saving a .ush doesn't recompile by itself, and Apply reuses the cached file. Working loop in 5.9: edit the .ush, change anything in the Custom node, Apply (recompileshaders material didn't refresh the editor's copy).
 - Vertex spacing limits the shortest visible wavelength. This returns in M7.
 -->
 
