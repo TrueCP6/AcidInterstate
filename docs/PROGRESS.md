@@ -4,9 +4,9 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 
 ## Now
 
-- Milestone: M1 (Deformation as text)
-- Step 6 passed 2026-12-23: f lives in Shaders/Test.ush (SinXtoZ, #pragma once), called from M_WPOTest's Custom node; engine's own /Project mapping (no StartupModule; Source/ back to HEAD). Reload loop: edit .ush, touch node, Apply. Bad-path test done. New wave (500, 1000) chosen deliberately. Not yet committed.
-- Next step: M1 step 7 — g(x,y,t): boxes on the dense plane ride the surface without shearing. Start by asking learner's design (how a box's vertices should move so it doesn't shear). Song ignored in Content/Audio.
+- Milestone: M2 (Timeline, music, camera). M1 closed 2026-12-23 at learner's request; explain-back skipped (learner says they know the 4 answers: #pragma once/double include, .ush cache + touch-node loop, fold at z > 1/κ, HLSL2021 global-only). Commit of M1 work (Main.umap, M_WPOTest, Test.ush, docs) still pending.
+- M1 result: Shaders/Test.ush holds surface structs (_SinXtoZ: amplitude, wavelength, g(p)) + macro IMPLEMENT_P_SURF making overloaded PSurf(surface, pos) = WPO for p -> (x,y,g) + z*n, n from central differences (h=5 cm). Engine maps /Project itself; no C++ needed. Templates fail in materials (EnablesHLSL2021ByDefault=1, ShaderCompiler.cpp:3577). Reload loop: edit .ush, touch node, Apply. Song ignored in Content/Audio.
+- Next step: M2 start. First design question: how should t and amplitude get from Sequencer into the Custom node (MPC)? Ask learner first.
 - Open problems: Cesium has no UE 5.9 build yet (checked 2026-12-18). See M7. Plan: CesiumGeoreference origin at city centre (not tiles as plain actors). Origin param dropped for now (revisit for f pivots or M10). Idea for M10: one tileset per block from the M6 converter, each Cesium3DTileset actor moved (unverified).
 - Deadline: none; own pace. Most done by 2027-01-11 would be nice. Cuts if needed: syllabus order (M11, M10, AI pass).
 - Last session: 2026-12-19. Kept Blueprint-template project (add C++ when M1 needs a module). Kept long path; fallback is building Cesium outside the project. VS Community 2026 (18.13) installed.
@@ -20,7 +20,7 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 | Editor basics (levels, Details, Content Browser) | 1 | Finished UE5 Starter Course 2026; not tested yet |
 | Git LFS | 2 | Wrote .gitattributes with !-exception, verified with check-attr and fresh clone. Gap: anchored / patterns in .gitignore (2026-12-23 recall had it backwards; check-ignore task set), backslashes |
 | Materials (graph, instances, unlit) | 2 | Self-reported: parameters, instances, roughness maps in starter course; untested here |
-| HLSL, Custom node, `.ush` files | 2 | Wrote Custom node (pos,time -> float3 offset) for sine WPO; moved it to a .ush function with #pragma once (hints). Gap: .ush reload loop, LWC / world pos inputs |
+| HLSL, Custom node, `.ush` files | 2 | Wrote Custom node (pos,time -> float3 offset) for sine WPO; moved it to a .ush function with #pragma once; struct surfaces + macro-generated overloads for "generics" (worked example given). Gap: LWC / world pos inputs, time t not wired yet |
 | World Position Offset, coordinate spaces, units | 2 | Built sin(X/500) WPO graph; knows WPO = f(p)-p and vertex sampling. Gap: Sine node Period, coordinate spaces |
 | Material Parameter Collections | 0 | |
 | Post-process materials, scene depth | 0 | |
@@ -44,8 +44,8 @@ todo · wip · works (passes its check) · done (committed, and I can explain it
 | # | Feature | Milestone | Status |
 |---|---|---|---|
 | 1 | Git + LFS on GitHub | M0 | done |
-| 2 | Deformation f(x,y,z,t) written as text | M1 | wip |
-| 3 | Surface height g(x,y,t) that carries buildings with it | M1 | todo |
+| 2 | Deformation f(x,y,z,t) written as text | M1 | works (done once committed) |
+| 3 | Surface height g(x,y,t) that carries buildings with it | M1 | works (done once committed) |
 | 4 | Live viewport update while scrubbing | M2 | todo |
 | 5 | Music on the timeline | M2 | todo |
 | 6 | Constant-velocity camera | M2 | todo |

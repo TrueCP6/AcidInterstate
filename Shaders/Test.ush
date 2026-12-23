@@ -1,8 +1,39 @@
 #pragma once
 
-float3 SinXtoZ(float3 pos, float amp, float wavelength)
+struct _SinXtoZ
 {
-    float x = pos.x;
-    float z = amp * sin(2 * PI * x / wavelength);
-    return float3(0,0,z);
+    float amplitude;
+    float wavelength;
+    
+    float g(float3 p)
+    {
+        return amplitude * sin(2 * PI * p.x / wavelength);
+    };
+};
+
+_SinXtoZ SinXtoZ(float amplitude, float wavelength)
+{
+    _SinXtoZ s;
+    s.amplitude = amplitude;
+    s.wavelength = wavelength;
+    return s;
+};
+
+#define IMPLEMENT_P_SURF(SurfType)                                                      \
+float3 PSurf(SurfType g, float3 pos)                                                    \
+{                                                                                       \
+    /* Compute the normal vector of the surface using finite differences */             \
+    float h = 1;                                                                        \
+    float g_x = (g.g(pos + float3(h, 0, 0)) - g.g(pos - float3(h, 0, 0))) / (2 * h);    \
+    float g_y = (g.g(pos + float3(0, h, 0)) - g.g(pos - float3(0, h, 0))) / (2 * h);    \
+    float3 n = normalize(float3(-g_x, -g_y, 1));                                        \
+                                                                                        \
+    /* New vertex position in absolute coordinates */                                   \
+    float g_0 = g.g(pos);                                                               \
+    float3 new_pos = pos.z * n + float3(pos.x, pos.y, g_0);                             \
+                                                                                        \
+    /* Convert to WPO. */                                                               \
+    return new_pos - pos;                                                               \
 }
+
+IMPLEMENT_P_SURF(_SinXtoZ)
