@@ -4,9 +4,9 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 
 ## Now
 
-- Milestone: M2 (Timeline, music, camera). M1 closed 2026-12-23 at learner's request; explain-back skipped (learner says they know the 4 answers: #pragma once/double include, .ush cache + touch-node loop, fold at z > 1/κ, HLSL2021 global-only). Commit of M1 work (Main.umap, M_WPOTest, Test.ush, docs) still pending.
+- Milestone: M2 (Timeline, music, camera). M1 closed 2026-12-23 at learner's request; explain-back skipped (learner says they know the 4 answers: #pragma once/double include, .ush cache + touch-node loop, fold at z > 1/κ, HLSL2021 global-only). Committed (aa344fb).
 - M1 result: Shaders/Test.ush holds surface structs (_SinXtoZ: amplitude, wavelength, g(p)) + macro IMPLEMENT_P_SURF making overloaded PSurf(surface, pos) = WPO for p -> (x,y,g) + z*n, n from central differences (h=5 cm). Engine maps /Project itself; no C++ needed. Templates fail in materials (EnablesHLSL2021ByDefault=1, ShaderCompiler.cpp:3577). Reload loop: edit .ush, touch node, Apply. Song ignored in Content/Audio.
-- Next step: M2 start. First design question: how should t and amplitude get from Sequencer into the Custom node (MPC)? Ask learner first.
+- Next step: M2 step 1 built: MPC_Test (Content/Materials; time s, amplitude, wavelength, period) feeds M_WPOTest, g = A*sin(2pi(x/L - t/T)). Learner reports it works; not confirmed by screenshot (viewport hidden). Side step done (learner reports): normals from DDX/DDY of world position display correctly, material instance for the test buildings; DDX/DDY maths explained. Next: M2 step 2, Sequencer: create a Level Sequence, add MPC_Test track, key time linearly (value = seconds), scrub; then song, then camera.
 - Open problems: Cesium has no UE 5.9 build yet (checked 2026-12-18). See M7. Plan: CesiumGeoreference origin at city centre (not tiles as plain actors). Origin param dropped for now (revisit for f pivots or M10). Idea for M10: one tileset per block from the M6 converter, each Cesium3DTileset actor moved (unverified).
 - Deadline: none; own pace. Most done by 2027-01-11 would be nice. Cuts if needed: syllabus order (M11, M10, AI pass).
 - Last session: 2026-12-19. Kept Blueprint-template project (add C++ when M1 needs a module). Kept long path; fallback is building Cesium outside the project. VS Community 2026 (18.13) installed.
@@ -22,7 +22,7 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 | Materials (graph, instances, unlit) | 2 | Self-reported: parameters, instances, roughness maps in starter course; untested here |
 | HLSL, Custom node, `.ush` files | 2 | Wrote Custom node (pos,time -> float3 offset) for sine WPO; moved it to a .ush function with #pragma once; struct surfaces + macro-generated overloads for "generics" (worked example given). Gap: LWC / world pos inputs, time t not wired yet |
 | World Position Offset, coordinate spaces, units | 2 | Built sin(X/500) WPO graph; knows WPO = f(p)-p and vertex sampling. Gap: Sine node Period, coordinate spaces |
-| Material Parameter Collections | 0 | |
+| Material Parameter Collections | 2 | Built MPC_Test with 4 scalars and wired it with menu steps given; chose the parameters. Gap: driving it from Sequencer |
 | Post-process materials, scene depth | 0 | |
 | Sequencer: tracks, keys, audio, camera | 0 | |
 | Sequencer: easing, blending, custom tracks | 0 | |
