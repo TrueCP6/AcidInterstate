@@ -6,7 +6,7 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 
 - Milestone: M2 (Timeline, music, camera). M1 closed 2026-12-23 at learner's request; explain-back skipped (learner says they know the 4 answers: #pragma once/double include, .ush cache + touch-node loop, fold at z > 1/κ, HLSL2021 global-only). Committed (aa344fb).
 - M1 result: Shaders/Test.ush holds surface structs (_SinXtoZ: amplitude, wavelength, g(p)) + macro IMPLEMENT_P_SURF making overloaded PSurf(surface, pos) = WPO for p -> (x,y,g) + z*n, n from central differences (h=5 cm). Engine maps /Project itself; no C++ needed. Templates fail in materials (EnablesHLSL2021ByDefault=1, ShaderCompiler.cpp:3577). Reload loop: edit .ush, touch node, Apply. Song ignored in Content/Audio.
-- Next step: M2 step 1 built: MPC_Test (Content/Materials; time s, amplitude, wavelength, period) feeds M_WPOTest, g = A*sin(2pi(x/L - t/T)). Learner reports it works; not confirmed by screenshot (viewport hidden). Side step done (learner reports): normals from DDX/DDY of world position display correctly, material instance for the test buildings; DDX/DDY maths explained. Next: M2 step 2, Sequencer: create a Level Sequence, add MPC_Test track, key time linearly (value = seconds), scrub; then song, then camera.
+- M2 result (check passed 2026-12-24, verified by script): MPC_Test (time, amplitude, wavelength, period) feeds M_WPOTest, g = A*sin(2pi(x/L - t/T)), normals from DDX/DDY. S_Main: 60 fps, song on Audio track (starts frame 1, 1/60 s late - learner to decide), playback 0..15630. BP_Camera (CineCameraActor child, possessable, Camera Cut) has var time keyed linear (0,0)-(600,10) + Post-Infinity Linear; Sequencer calls setter SetTime (setter rule, TrackInstancePropertyBindings.cpp:641), which needs Call In Editor (AActor::ProcessEvent skips BP script in editor world, Actor.cpp:1523-1532). SetTime writes MPC time and SetActorLocation(start_pos + (velocity*T, 0, 0)); start_pos (0,0,200), velocity 500 cm/s scalar along +X only. Checked frames 0/600/3000/15000 -> x = 0/5000/25000/125000, MPC time = frame/60. BP var time is not written. Next: M2 explain-back, then commit; then M3 (read the ## M3 section of SYLLABUS).
 - Open problems: Cesium has no UE 5.9 build yet (checked 2026-12-18). See M7. Plan: CesiumGeoreference origin at city centre (not tiles as plain actors). Origin param dropped for now (revisit for f pivots or M10). Idea for M10: one tileset per block from the M6 converter, each Cesium3DTileset actor moved (unverified).
 - Deadline: none; own pace. Most done by 2027-01-11 would be nice. Cuts if needed: syllabus order (M11, M10, AI pass).
 - Last session: 2026-12-19. Kept Blueprint-template project (add C++ when M1 needs a module). Kept long path; fallback is building Cesium outside the project. VS Community 2026 (18.13) installed.
@@ -22,11 +22,11 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 | Materials (graph, instances, unlit) | 2 | Self-reported: parameters, instances, roughness maps in starter course; untested here |
 | HLSL, Custom node, `.ush` files | 2 | Wrote Custom node (pos,time -> float3 offset) for sine WPO; moved it to a .ush function with #pragma once; struct surfaces + macro-generated overloads for "generics" (worked example given). Gap: LWC / world pos inputs, time t not wired yet |
 | World Position Offset, coordinate spaces, units | 2 | Built sin(X/500) WPO graph; knows WPO = f(p)-p and vertex sampling. Gap: Sine node Period, coordinate spaces |
-| Material Parameter Collections | 2 | Built MPC_Test with 4 scalars and wired it with menu steps given; chose the parameters. Gap: driving it from Sequencer |
+| Material Parameter Collections | 2 | Built MPC_Test with 4 scalars and wired it with menu steps given; chose the parameters. Drives time from Sequencer |
 | Post-process materials, scene depth | 0 | |
-| Sequencer: tracks, keys, audio, camera | 0 | |
+| Sequencer: tracks, keys, audio, camera | 2 | Built S_Main with an MPC track and linear keys from menu steps; explained Auto end tangents. Added song, set playback range, used Post-Infinity; possessable + Camera Cut from menu steps; keyed a BP setter var. Gap: Camera Cuts unaided |
 | Sequencer: easing, blending, custom tracks | 0 | |
-| Blueprints | 2 | Tutorial pole+ragdoll; built BP_DensePlane (reparent, override event, instance-editable vars) with a worked example. Gap: recalled vars only with help |
+| Blueprints | 3 | Tutorial pole+ragdoll; built BP_DensePlane (reparent, override event, instance-editable vars) with a worked example. Built BP_Camera setter SetTime -> MPC; debugged with Print String; Call In Editor once named. Built c0 + v*T motion (vars, SetActorLocation) alone. Gap: vector v (only +X now) |
 | Unreal Python | 0 | |
 | Splines | 0 | |
 | glTF, 3D Tiles, KTX2 | 0 | |
@@ -46,9 +46,9 @@ todo · wip · works (passes its check) · done (committed, and I can explain it
 | 1 | Git + LFS on GitHub | M0 | done |
 | 2 | Deformation f(x,y,z,t) written as text | M1 | works (done once committed) |
 | 3 | Surface height g(x,y,t) that carries buildings with it | M1 | works (done once committed) |
-| 4 | Live viewport update while scrubbing | M2 | todo |
-| 5 | Music on the timeline | M2 | todo |
-| 6 | Constant-velocity camera | M2 | todo |
+| 4 | Live viewport update while scrubbing | M2 | works |
+| 5 | Music on the timeline | M2 | works |
+| 6 | Constant-velocity camera | M2 | works |
 | 7 | Crossfades: variable length, selectable shape | M3 | todo |
 | 8 | Clips: drag, stretch, reorder, parameters, preset library | M4 | todo |
 | 9 | Stacked animation layers | M4 | todo |
