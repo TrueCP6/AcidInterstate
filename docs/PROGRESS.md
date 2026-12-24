@@ -4,9 +4,10 @@ Claude: edit in place and keep this under 80 lines. Replace old notes, don't app
 
 ## Now
 
-- Milestone: M2 (Timeline, music, camera). M1 closed 2026-12-23 at learner's request; explain-back skipped (learner says they know the 4 answers: #pragma once/double include, .ush cache + touch-node loop, fold at z > 1/κ, HLSL2021 global-only). Committed (aa344fb).
+- Milestone: M3 (crossfades), not started. M2 closed 2026-12-24 at learner's request, committed (a60a406). M2 explain-back gaps: Call In Editor said to 'call' SetTime (it only lets the BP body run in the editor world; Sequencer always calls it); with Auto keys said c0+vT 'formula wrong' (formula is fine, T(frame) becomes cubic); MPC recompile = layout change (5th scalar needs a new float4), not 'more parameters' in general. M1 closed 2026-12-23, committed (aa344fb).
 - M1 result: Shaders/Test.ush holds surface structs (_SinXtoZ: amplitude, wavelength, g(p)) + macro IMPLEMENT_P_SURF making overloaded PSurf(surface, pos) = WPO for p -> (x,y,g) + z*n, n from central differences (h=5 cm). Engine maps /Project itself; no C++ needed. Templates fail in materials (EnablesHLSL2021ByDefault=1, ShaderCompiler.cpp:3577). Reload loop: edit .ush, touch node, Apply. Song ignored in Content/Audio.
-- M2 result (check passed 2026-12-24, verified by script): MPC_Test (time, amplitude, wavelength, period) feeds M_WPOTest, g = A*sin(2pi(x/L - t/T)), normals from DDX/DDY. S_Main: 60 fps, song on Audio track (starts frame 1, 1/60 s late - learner to decide), playback 0..15630. BP_Camera (CineCameraActor child, possessable, Camera Cut) has var time keyed linear (0,0)-(600,10) + Post-Infinity Linear; Sequencer calls setter SetTime (setter rule, TrackInstancePropertyBindings.cpp:641), which needs Call In Editor (AActor::ProcessEvent skips BP script in editor world, Actor.cpp:1523-1532). SetTime writes MPC time and SetActorLocation(start_pos + (velocity*T, 0, 0)); start_pos (0,0,200), velocity 500 cm/s scalar along +X only. Checked frames 0/600/3000/15000 -> x = 0/5000/25000/125000, MPC time = frame/60. BP var time is not written. Next: M2 explain-back, then commit; then M3 (read the ## M3 section of SYLLABUS).
+- M2 result (check passed 2026-12-24, verified by script): MPC_Test (time, amplitude, wavelength, period) feeds M_WPOTest, g = A*sin(2pi(x/L - t/T)), normals from DDX/DDY. S_Main: 60 fps, song on Audio track (starts frame 1, 1/60 s late - learner to decide), playback 0..15630. BP_Camera (CineCameraActor child, possessable, Camera Cut) has var time keyed linear (0,0)-(600,10) + Post-Infinity Linear; Sequencer calls setter SetTime (setter rule, TrackInstancePropertyBindings.cpp:641), which needs Call In Editor (AActor::ProcessEvent skips BP script in editor world, Actor.cpp:1523-1532). SetTime writes MPC time and SetActorLocation(start_pos + (velocity*T, 0, 0)); start_pos (0,0,200), velocity 500 cm/s scalar along +X only. Checked frames 0/600/3000/15000 -> x = 0/5000/25000/125000, MPC time = frame/60. BP var time is not written. Next: M3 step 1 (read ## M3 in SYLLABUS).
+- Stand-in city (2026-12-24, built by Claude on request; no skill credit): Scripts/make_test_city.py (re-runnable, SEED) builds actor TestCity (8453 buildings, 24 ISM components = 3 subdivided meshes x 8 colour MIs in Content/TestCity) + TestCity_Ground (BP_DensePlane 4x4 km, 500 steps = 8 m). Avenues 40 m wide along x and y through origin; towers near centre. M_WPOTest got "Used with Instanced Static Meshes". Old M1 test actors moved to y-2.6 km, outliner folder M1_Tests.
 - Open problems: Cesium has no UE 5.9 build yet (checked 2026-12-18). See M7. Plan: CesiumGeoreference origin at city centre (not tiles as plain actors). Origin param dropped for now (revisit for f pivots or M10). Idea for M10: one tileset per block from the M6 converter, each Cesium3DTileset actor moved (unverified).
 - Deadline: none; own pace. Most done by 2027-01-11 would be nice. Cuts if needed: syllabus order (M11, M10, AI pass).
 - Last session: 2026-12-19. Kept Blueprint-template project (add C++ when M1 needs a module). Kept long path; fallback is building Cesium outside the project. VS Community 2026 (18.13) installed.
@@ -44,11 +45,11 @@ todo · wip · works (passes its check) · done (committed, and I can explain it
 | # | Feature | Milestone | Status |
 |---|---|---|---|
 | 1 | Git + LFS on GitHub | M0 | done |
-| 2 | Deformation f(x,y,z,t) written as text | M1 | works (done once committed) |
-| 3 | Surface height g(x,y,t) that carries buildings with it | M1 | works (done once committed) |
-| 4 | Live viewport update while scrubbing | M2 | works |
-| 5 | Music on the timeline | M2 | works |
-| 6 | Constant-velocity camera | M2 | works |
+| 2 | Deformation f(x,y,z,t) written as text | M1 | done |
+| 3 | Surface height g(x,y,t) that carries buildings with it | M1 | done |
+| 4 | Live viewport update while scrubbing | M2 | done |
+| 5 | Music on the timeline | M2 | done |
+| 6 | Constant-velocity camera | M2 | done |
 | 7 | Crossfades: variable length, selectable shape | M3 | todo |
 | 8 | Clips: drag, stretch, reorder, parameters, preset library | M4 | todo |
 | 9 | Stacked animation layers | M4 | todo |
