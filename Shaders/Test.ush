@@ -1,6 +1,6 @@
 #pragma once
 
-#define IMPLEMENT_P_SURF(SurfType)                                                      \
+#define IMPLEMENT_SURF(SurfType)                                                      \
 float3 PSurf(SurfType g, float3 pos, float t)                                           \
 {                                                                                       \
     /* Compute the normal vector of the surface using finite differences */             \
@@ -22,20 +22,22 @@ struct _SinXtoZ
     float amplitude;
     float wavelength;
     float period;
+    float x_0;
     
     float g(float3 p, float t)
     {
-        return amplitude * sin(2 * PI * (p.x / wavelength - t / period));
+        return amplitude * sin(2 * PI * (p.x / wavelength - t / period) - x_0);
     };
 };
 
-_SinXtoZ SinXtoZ(float amplitude, float wavelength, float period)
+_SinXtoZ SinXtoZ(float amplitude, float wavelength, float period, float x_0)
 {
     _SinXtoZ s;
     s.amplitude = amplitude;
     s.wavelength = wavelength;
     s.period = period;
+    s.x_0 = x_0;
     return s;
 };
 
-IMPLEMENT_P_SURF(_SinXtoZ)
+IMPLEMENT_SURF(_SinXtoZ)
