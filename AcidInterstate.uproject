@@ -7,7 +7,10 @@
 		{
 			"Name": "AcidInterstate",
 			"Type": "Runtime",
-			"LoadingPhase": "Default"
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [
+				"Engine"
+			]
 		}
 	],
 	"Plugins": [
@@ -147,6 +150,10 @@
 		},
 		{
 			"Name": "PerformanceCaptureWorkflow",
+			"Enabled": true
+		},
+		{
+			"Name": "CustomizableSequencerTracks",
 			"Enabled": true
 		}
 	]

@@ -8,7 +8,7 @@ public class AcidInterstate : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "MovieScene", "CustomizableSequencerTracks" });
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 
