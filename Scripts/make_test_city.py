@@ -2,16 +2,22 @@
 
 Run in the editor: Output Log > Cmd > py "Scripts/make_test_city.py"
 Re-running deletes the old TestCity actors and builds new ones. Change SEED or
-the sizes below for a different city. Units: cm, city centred on the origin.
+the sizes below for a different city. Units: cm. The city is built around its
+actors' origin, and the actors are placed at CENTRE, so it spans x = 0..20 km
+(the flight direction) and y = -2..2 km.
 """
 import math
 import random
 import unreal
 
 SEED = 2026
-HALF = 190000.0          # city extends +-1.9 km in x and y
-GROUND = 400000.0        # ground plane 4 km x 4 km
-GROUND_STEPS = 500       # 8 m between ground vertices
+HALF_X = 990000.0        # buildings extend +-9.9 km in local x ...
+HALF_Y = 190000.0        # ... and +-1.9 km in local y
+GROUND_X = 2000000.0     # ground plane 20 km x 4 km
+GROUND_Y = 400000.0
+GROUND_STEPS_X = 2500    # 8 m between ground vertices
+GROUND_STEPS_Y = 500
+CENTRE = unreal.Vector(1000000.0, 0, 0)   # world position of the actors
 AVENUE = 2000.0          # central avenues along both axes are 40 m wide
 FLOOR = 320.0            # storey height
 CBD_R = 70000.0          # towers get rarer and lower away from the centre
@@ -72,14 +78,14 @@ MESHES = {
 
 
 # ---------------------------------------------------------------- layout
-def axis_blocks(rng):
+def axis_blocks(rng, half):
     """Block intervals along one axis, mirrored around the central avenue."""
     out = []
     for sign in (1, -1):
         pos = AVENUE
         while True:
             length = rng.uniform(6000, 12000)
-            if pos + length > HALF:
+            if pos + length > half:
                 break
             a, b = pos, pos + length
             out.append((a, b) if sign > 0 else (-b, -a))
@@ -106,8 +112,8 @@ def layout(rng):
     def cyl(cx, cy, r, h):
         buildings.append(('cyl', rng.randrange(len(PALETTE)), cx - r, cx + r, cy - r, cy + r, h))
 
-    for x0, x1 in axis_blocks(rng):
-        for y0, y1 in axis_blocks(rng):
+    for x0, x1 in axis_blocks(rng, HALF_X):
+        for y0, y1 in axis_blocks(rng, HALF_Y):
             cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
             cbd = math.exp(-(cx * cx + cy * cy) / (CBD_R * CBD_R))
             roll = rng.random()
@@ -179,15 +185,16 @@ def build():
     buildings = layout(random.Random(SEED))
 
     ground = eas.spawn_actor_from_class(unreal.load_asset('/Game/Blueprints/BP_DensePlane').generated_class(),
-                                        unreal.Vector(0, 0, 0))
+                                        CENTRE)
     ground.set_actor_label('TestCity_Ground')
     ground.set_folder_path('TestCity')
-    for prop, v in (('size_x', GROUND), ('size_y', GROUND), ('steps_width', GROUND_STEPS), ('steps_height', GROUND_STEPS)):
+    for prop, v in (('size_x', GROUND_X), ('size_y', GROUND_Y),
+                    ('steps_width', GROUND_STEPS_X), ('steps_height', GROUND_STEPS_Y)):
         ground.set_editor_property(prop, v)
     ground.get_component_by_class(unreal.DynamicMeshComponent).set_material(0, ground_mat)
     ground.mark_for_mesh_rebuild(True)
 
-    city = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0, 0, 0))
+    city = eas.spawn_actor_from_class(unreal.Actor, CENTRE)
     city.set_actor_label('TestCity')
     city.set_folder_path('TestCity')
     root = sds.k2_gather_subobject_data_for_instance(city)[0]
