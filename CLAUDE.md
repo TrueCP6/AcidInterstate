@@ -32,7 +32,7 @@ I know programming and applied maths well. I'm new to Unreal and C++. The goal i
 - Cities stream through Cesium for Unreal as local 3D Tiles, with no Nanite. Tiles are unlit because the light is baked in.
 - Data flow: Sequencer → Material Parameter Collection → `Shaders/*.ush` → World Position Offset. Work in cm, relative to a local origin.
 - Order: straightening warp, then layer A, then layer B.
-- Neighbouring clips crossfade where they overlap. Displacement D = (1−w)·Dᵢ + w·Dᵢ₊₁, with w = S(u), u ∈ [0,1] across the overlap, S(0)=0 and S(1)=1. The overlap length is variable and the shape S is selectable. A clip with no neighbour crossfades with zero deformation. At most two clips overlap per layer. The s(t) and fog layers follow the same rules.
+- Neighbouring clips crossfade where they overlap. Displacement D = (1−w)·Dᵢ + w·Dᵢ₊₁, with w = S(u), u ∈ [0,1] across the overlap, S(0)=0 and S(1)=1. The overlap length is variable and the shape S is selectable. A clip with no neighbour plays at full strength; to fade in or out, overlap it with an identity clip (type 0, zero deformation). At most two clips overlap per layer. The s(t) and fog layers follow the same rules.
 - Git with LFS on GitHub. Never commit the zips, the converted tiles, or `Binaries/ Intermediate/ Saved/ DerivedDataCache/`.
 
 ## Machine
