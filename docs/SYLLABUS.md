@@ -71,7 +71,7 @@ Each milestone ends with something that runs. The videos are backup for when an 
 ## M4 Clip track in Blueprint
 
 - **Learn:** Blueprints, the Customizable Sequencer Tracks plugin, section easing, Unreal Python.
-- **Build:** a track whose sections are clips with their own type and parameters. Overlapping two clips crossfades them. Add layer B, the two scalar layers, and a Python script that imports beats as marked frames.
+- **Build:** a track whose sections are clips with their own type and parameters. Overlapping two clips crossfades them. Add a preset library. s(t) and fog are keyed MPC scalars (no clip layers). Beats and pulses are M11.
 - **Check:** build 20 seconds of the song by dragging presets only, with no hand-set keys.
 - **Refs:** [Custom track docs](https://dev.epicgames.com/documentation/unreal-engine/customizable-sequencer-track-in-unreal-engine), [Blueprint basics](https://www.youtube.com/watch?v=79MM83fnFUI), [Python setup](https://www.youtube.com/watch?v=R0FKwuvMD2A), [Python buttons](https://www.youtube.com/watch?v=JP_EOAGS634)
 
@@ -197,17 +197,18 @@ Each milestone ends with something that runs. The videos are backup for when an 
 - Constant v means timecode equals distance, so blocks can be laid out by timecode. Hide the seam with fog or a g pulse.
 -->
 
-## M11 C++ clip track
+## M11 Beat pulses and clip drawing
 
-- **Learn:** C++ basics, Unreal's C++ conventions, Sequencer's section, channel and track editor classes.
-- **Build:** a version of the M4 track with draggable markers and the crossfade drawn on the clips.
-- **Check:** drag a marker onto a beat and the pulse moves with it. Stretching the clip scales its markers.
-- **Refs:** [The Cherno C++](https://www.youtube.com/playlist?list=PLlrATfBNZ98dudnM48yfGUldqGD0S4FFb), [Unreal C++](https://www.youtube.com/watch?v=GNABEvIaa08), [Plugins](https://www.youtube.com/watch?v=uT1aatDQ_HI), [Editor modules](https://www.youtube.com/watch?v=9iDJX7NCZGc), [Keys from C++](https://www.youtube.com/watch?v=bGyvVrySP00), [Custom tracks](https://xanderbert.github.io/2025/05/16/CreatingCustomTracksForTheSequencer.html)
+- **Learn:** reading Sequencer marks from Blueprint, smooth pulse shapes; optionally C++ basics, Unreal's C++ conventions and Sequencer's section and track editor classes.
+- **Build:** beats placed by hand as labelled marked frames. Each clip picks a mark label and a target parameter, with pulse width, direction and magnitude; marks near the playhead add a smooth bump to that parameter. Optional (quality of life, not needed for the video): a C++ track editor that draws the crossfade and pulses on the clips.
+- **Check:** move a mark onto a beat and the pulse moves with it; a clip only pulses on marks with its label; no pop at either edge of a pulse.
+- **Refs:** [The Cherno C++](https://www.youtube.com/playlist?list=PLlrATfBNZ98dudnM48yfGUldqGD0S4FFb), [Unreal C++](https://www.youtube.com/watch?v=GNABEvIaa08), [Plugins](https://www.youtube.com/watch?v=uT1aatDQ_HI), [Editor modules](https://www.youtube.com/watch?v=9iDJX7NCZGc), [Custom tracks](https://xanderbert.github.io/2025/05/16/CreatingCustomTracksForTheSequencer.html)
 
 <!--
-- Runtime module: UMovieSceneHookSection subclass with a float channel whose key times are the markers, registered in the channel proxy. Editor module: FMovieSceneTrackEditor and section drawing.
-- Best reference: the Customizable Sequencer Tracks plugin source shipped with the engine.
-- Cheaper alternative if time is short: clips read the nearest beat markers on the ruler.
+- Marks: Get Marks and Mark Ranges(Sequence) (MovieSceneSequenceExtensions.h:618); sequence = Section -> Get Outer Object x3 -> Cast To MovieSceneSequence. Display-rate frames. Cache in OnInitialize.
+- Pulse traps: use a bump that is smooth at both ends; width of several frames (1 frame = 16.7 ms); decide sum vs max for close marks; pulsing wavelength/period shifts phase by ~d*dL/L^2 (d = distance from camera, up to fog range), amplitude-like params are safe.
+- Decided 2026-12-29: no per-clip markers, stretching a clip does not move pulses; marks stay with their sequence.
+- Optional drawing: editor module with FMovieSceneTrackEditor / ISequencerSection::OnPaintSection; best reference is the Customizable Sequencer Tracks plugin source.
 -->
 
 ## M12 Final render
