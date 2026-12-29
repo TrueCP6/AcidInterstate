@@ -102,8 +102,8 @@ Each milestone ends with something that runs. The videos are backup for when an 
 ## M6 Helsinki converter (Python, no Unreal)
 
 - **Learn:** glTF, the 3D Tiles tree, texture and mesh compression.
-- **Build:** a resumable script that turns OBJ zips into `.glb` files plus a `tileset.json`.
-- **Check:** one zip converts and loads in a 3D Tiles viewer. I have a measured GB per km² and know whether the part I need fits on the SSD.
+- **Build:** a resumable script that turns OBJ zips into `.glb` files plus a `tileset.json`, for a strip (2–6 km wide) given by its bounds. It writes a manifest into git (zip, URL, checksum, tool versions and flags) from which a setup script can fetch and rebuild the same strips on another machine.
+- **Check:** one zip converts and loads in a 3D Tiles viewer. I have a measured GB per km² and know whether the part I need fits on the SSD. Deleting a strip's output and rebuilding it from the manifest alone gives identical files.
 - **Shortcut:** this teaches the least Unreal, so it's the best place for "just do it".
 
 <!--
@@ -114,6 +114,10 @@ Each milestone ends with something that runs. The videos are backup for when an 
 - Helsinki has 9 levels, L13–L21. Parent of L19_000123 is L18_00012, so the tree comes from the file names. Refinement is REPLACE.
 - Axes: OBJ is z-up, glTF is y-up, 3D Tiles rotates glTF back to z-up.
 - Read from the HDD, write to the SSD. Convert only blocks on the camera path.
+- Resumable: each step writes to a temp name and renames when done; a step is skipped when its output exists and its checksum matches. A half-downloaded zip must not count as done.
+- Identical rebuild needs pinned tool binaries (gltfpack, KTX encoder) and fixed flags, recorded in the manifest. Watch for timestamps or thread-order nondeterminism in outputs.
+- A strip's bounds cut through zips: the manifest needs zip -> tiles used, not just zips.
+- Each strip becomes its own tileset so M10 can place strips as actors.
 -->
 
 ## M7 Real tiles in Unreal
@@ -132,16 +136,36 @@ Each milestone ends with something that runs. The videos are backup for when an 
 - Turn off physics meshes. Forbid Holes avoids blank areas. A larger cache helps scrubbing.
 -->
 
+## M7b Mirrored world
+
+- **Learn:** how Cesium turns tiles into components, drawing one mesh from several components, per-primitive data in materials.
+- **Build:** a twin of a tileset drawn with its own transform, sharing the original's meshes and textures (my choice: duplicate at the drawing level, so each copy can get a different transform).
+- **Check:** recreate the reference shot (rotated copy overhead). VRAM with the twin is within a few % of without. The twin has no holes or LOD pops in a full fly-through.
+
+<!--
+- Can be prototyped on TestCity before Cesium has a 5.9 build: a second set of ISM components using the same meshes.
+- Trap 1: Cesium selects tiles and LOD only for the cameras it knows. The twin shows holes where the original is off-screen, and the wrong LOD where the twin is nearer than the original. Fix: give Cesium a second camera at T⁻¹(camera) (same idea as the M9 note). Unverified API (CesiumCameraManager?); check when Cesium 5.9 exists. For the reference shot (180° about the flight line, camera on it) the frustum maps to itself, so the trap only shows with other transforms.
+- Trap 2: WPO runs in world space after T, so the twin is deformed at its new location, not a copy of the deformed original. Reopens the "Order" decision in CLAUDE.md. To deform in the original's frame, pass T (or a copy index) as custom primitive data and evaluate D at T⁻¹p, then map the offset by T's linear part.
+- Reflections (det T < 0) are fine: the engine flips culling per primitive (PrimitiveSceneProxy.h:744 IsLocalToWorldDeterminantNegative).
+- The reference image is point-symmetric about the screen centre: a 180° rotation about the camera axis (det +1), not a plane mirror. Ask the learner before saying so.
+- Unverified: whether Cesium has a tile-loaded/unloaded hook to create and destroy twin components; fallback is syncing each frame from the tileset actor's child components (mesh, materials, visibility).
+- Cost: draw calls and vertex/pixel work ~2× for the twin; memory shared.
+-->
+
 ## M8 Draft render
 
-- **Learn:** Movie Render Graph or Queue.
-- **Build:** the whole song, rough, at low resolution.
-- **Check:** a complete video I can watch. I pick the three worst problems; they set the order for the rest.
+- **Learn:** Movie Render Graph or Queue, motion blur (post-process velocity blur vs accumulated sub-frames).
+- **Build:** the whole song, rough, at low resolution. A 2-second motion blur test at temporal sample counts N = 1, 4, 16, with velocities that include the deformation.
+- **Check:** a complete video I can watch. I pick the three worst problems; they set the order for the rest. I pick the smallest N whose streaks I can't tell from N = 16, and know the render time it costs for the whole song.
 - **Refs:** [5.8 render layout](https://www.youtube.com/watch?v=USwevbYIHJo), [Movie Render Queue](https://www.youtube.com/watch?v=x17itF_1OaA)
 
 <!--
 - In capture mode Cesium waits for every tile each frame, so output has no pop-in but renders slowly.
 - Square output: Cesium can't read the render size from Movie Render Queue, so set it through CesiumCameraManager.
+- Motion blur: MRG gives each temporal sample 1/N of the shutter's post-process blur (MovieGraphCoreTimeStep.cpp:518 MotionBlurFraction = Amount / N), so small N + velocity blur is a built-in hybrid.
+- WPO velocity: Project Settings > Rendering > Optimizations > "Output velocities due to vertex deformation" (r.Velocity.EnableVertexDeformation), plus a Previous Frame Switch node feeding t_prev. MPCs have no previous-frame values in 5.9.
+- Trap: every time-varying MPC value needs a previous value (w, clip params), and a slot reload at a clip boundary makes current and previous params belong to different clips -> one-frame velocity spike. Let the learner find which values.
+- Post-process blur limits: only what's on screen can be smeared (edges, disocclusion), long smears get noisy, Max is capped at 100 % of screen width (Scene.h:2409).
 -->
 
 ## M9 Road straightening
@@ -189,12 +213,12 @@ Each milestone ends with something that runs. The videos are backup for when an 
 ## M12 Final render
 
 - **Learn:** rendering on a rented machine, memory limits at high resolution.
-- **Build:** the final square frames, then the AI pass.
-- **Check:** the rotated output has no empty corners, and a 10-second test on the rented machine matches my PC.
+- **Build:** the setup script that fetches and rebuilds the tiles from the M6 manifest on the rented machine, the final square frames with the motion blur chosen in M8, then the AI pass.
+- **Check:** a fresh machine with only the git repo builds the tiles unattended. The rotated output has no empty corners, and a 10-second test on the rented machine matches my PC.
 
 <!--
 - Square side must be at least the output's diagonal. 3840 covers up to about 3347×1883 at 16:9. Full 4K UHD needs 4406, so render 4416.
 - 3840 px needs about 12.6× the tiles of a 1080p preview at the same quality setting.
 - DLSS 5 runs inside the engine, not on finished video. In November 2026 there was no public Unreal plugin. Re-check, or use a video enhancer on the frames.
-- Budget the upload time for the tiles.
+- Tiles are rebuilt from the manifest, not uploaded: budget download + conversion time (billed per hour), and run the setup script before opening the editor, not on project open.
 -->
