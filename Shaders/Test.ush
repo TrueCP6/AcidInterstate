@@ -42,12 +42,33 @@ _SinXtoZ SinXtoZ(float4 p)
 
 IMPLEMENT_SURF(_SinXtoZ)
 
+float3 Corkscrew(float3 pos, float3 camera_pos, float4 params)
+{
+    float k = params.x;
+    float b = params.y;
+    float h = params.z;
+    float3 P = (pos - camera_pos) * 0.01; // convert to camera relative coords in metres
+    
+    float theta = 0.01 * k * P.x;
+    float Yp = (P.y + b) * cos(theta) + (P.z + h) * sin(theta) - b;
+    float Zp = (P.z + h) * cos(theta) - (P.y + b) * sin(theta) - h;
+    
+    float3 new_pos = float3(P.x, Yp, Zp) * 100; // convert back to cm
+    
+    return camera_pos + new_pos - pos;
+}
+
+
+
 float3 Deformer(float3 pos, float time, float index, float4 params, float3 camera_pos)
 {
     switch ((int) round(index))
     {
         case 1:
             return PSurf(SinXtoZ(params), pos, time);
+        case 2:
+            return Corkscrew(pos, camera_pos, params);
+
     }
     
     return float3(0, 0, 0); //handle identity and unknown cases
