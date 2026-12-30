@@ -42,12 +42,10 @@ _SinXtoZ SinXtoZ(float4 p)
 
 IMPLEMENT_SURF(_SinXtoZ)
 
-float3 Deformer(float3 pos, float time, float index, float4 params)
+float3 Deformer(float3 pos, float time, float index, float4 params, float3 camera_pos)
 {
     switch ((int) round(index))
     {
-        default:
-            return float3(0, 0, 0); 
         case 1:
             return PSurf(SinXtoZ(params), pos, time);
     }
@@ -55,14 +53,14 @@ float3 Deformer(float3 pos, float time, float index, float4 params)
     return float3(0, 0, 0); //handle identity and unknown cases
 }
 
-float3 Deformer(float3 pos, float time, float S, float index1, float index2, float4 p1, float4 p2)
+float3 Deformer(float3 pos, float time, float S, float index1, float index2, float4 p1, float4 p2, float3 camera_pos)
 {   
-    float3 wpo1 = Deformer(pos, time, index1, p1);
+    float3 wpo1 = Deformer(pos, time, index1, p1, camera_pos);
     
     if (S == 0) //skip evaluating second deformation if S=0
         return wpo1;
     
-    float3 wpo2 = Deformer(pos, time, index2, p2);
+    float3 wpo2 = Deformer(pos, time, index2, p2, camera_pos);
     
     return lerp(wpo1, wpo2, S);
 }
