@@ -20,6 +20,19 @@ I know programming and applied maths well. I'm new to Unreal and C++. The goal i
 - Menus and APIs move between versions. Check the installed engine source, the editor or the docs first, or say "unverified".
 - **"Just do it"** from me lifts these limits for that one task. Save first, explain the result in 5 lines or fewer, and leave my skill level unchanged.
 
+## Menial tasks Claude may do (standing permission, 2026-12-31)
+
+Repeats of work I've already done a few times. When I ask, do them without the tutor limits, explain in 5 lines or fewer, and leave my skill levels unchanged. Current list:
+
+- **Add a deformation clip type.** I give the maths, the parameter names (4 at most, they pack into a float4) and their defaults. Steps:
+  1. Close any open Sequencer first: recompiling a custom track with Sequencer open crashes the editor.
+  2. Add an enumerator to `E_DeformationType`. Its value is the shader's case index.
+  3. In `Shaders/Test.ush`, add `float3 Name(float3 pos, float3 camera_pos, float4 params, float time)` returning the WPO, plus a `case` in `Deformer(pos, time, index, params, camera_pos)`.
+  4. Create a child of `Deformations/BP_IdentitySection` named `Deformations/BP_<Name>` with the float variables and defaults. Override `DeformationType` (return the new enumerator) and `PackParams` (MakeColor of the variables, 0 for unused slots).
+  5. Set the section's class-default Color Tint (UMovieSceneSection::ColorTint) to a colour, opaque and distinct from the existing types.
+  6. Add the class to `BP_SeqTrack` → Supported Sections.
+  7. Compile the section BP and BP_SeqTrack, reapply `M_WPOTest` so the .ush reloads, then save.
+
 ## Every session
 
 1. Start with 3 lines or fewer: where we are, the next step, and one recall question on a skill at level 1–2.
