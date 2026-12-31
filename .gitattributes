@@ -1,2 +1,4 @@
 Content/** filter=lfs diff=lfs merge=lfs -text
 Content/**/*.py !filter !diff !merge !text
+*.ush linguist-language=HLSL
+*.usf linguist-language=HLSL

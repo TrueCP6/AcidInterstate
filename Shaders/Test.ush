@@ -42,13 +42,15 @@ _SinXtoZ SinXtoZ(float4 p)
 
 IMPLEMENT_SURF(_SinXtoZ)
 
-float3 Corkscrew(float3 pos, float3 camera_pos, float4 params)
+float3 Corkscrew(float3 pos, float3 camera_pos, float4 params, float time)
 {
-    float k = params.x;
-    float b = params.y;
-    float h = params.z;
+    float k_initial = params.x;
+    float k_slope = params.y;
+    float b = params.z;
+    float h = params.w;
     float3 P = (pos - camera_pos) * 0.01; // convert to camera relative coords in metres
     
+    float k = k_initial + time * k_slope;
     float theta = 0.01 * k * P.x;
     float Yp = (P.y + b) * cos(theta) + (P.z + h) * sin(theta) - b;
     float Zp = (P.z + h) * cos(theta) - (P.y + b) * sin(theta) - h;
@@ -67,21 +69,21 @@ float3 Deformer(float3 pos, float time, float index, float4 params, float3 camer
         case 1:
             return PSurf(SinXtoZ(params), pos, time);
         case 2:
-            return Corkscrew(pos, camera_pos, params);
+            return Corkscrew(pos, camera_pos, params, time);
 
     }
     
     return float3(0, 0, 0); //handle identity and unknown cases
 }
 
-float3 Deformer(float3 pos, float time, float S, float index1, float index2, float4 p1, float4 p2, float3 camera_pos)
+float3 Deformer(float3 pos, float time, float S, float index1, float index2, float4 p1, float4 p2, float3 camera_pos, float start1, float start2)
 {   
-    float3 wpo1 = Deformer(pos, time, index1, p1, camera_pos);
+    float3 wpo1 = Deformer(pos, time - start1, index1, p1, camera_pos);
     
     if (S == 0) //skip evaluating second deformation if S=0
         return wpo1;
     
-    float3 wpo2 = Deformer(pos, time, index2, p2, camera_pos);
+    float3 wpo2 = Deformer(pos, time - start2, index2, p2, camera_pos);
     
     return lerp(wpo1, wpo2, S);
 }
